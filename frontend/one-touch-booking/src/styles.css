@@ -1,0 +1,1002 @@
+/* src/styles.css */
+/* Theme */
+:root {
+  --chat-max-width: 860px;
+  --msg-radius: 14px;
+  --msg-gap: 12px;
+
+  /* Softer Google-like light theme */
+  --bg: #f1f3f4;           /* off-white like Gmail */
+  --panel: #ffffff;        /* white cards/panels */
+  --bot: #f1f3f4;          /* light gray bubble */
+  --user: #e8f0fe;         /* Google blue-tinted bubble */
+  --user-border: #c1d7fb;  /* stronger blue border */
+  --text: #202124;         /* Google text color */
+  --muted: #5f6368;        /* muted gray */
+  --accent: #1a73e8;       /* Google blue */
+  --border: #c1c7cd;       /* stronger visible border */
+  --elev-bg: #ffffff;      /* elevated surfaces */
+  --hover: #f1f3f4;        /* subtle hover */
+
+  /* --- Type scale (tuned for readability) --- */
+  --font-xs: 12.5px;
+  --font-sm: 13.5px;
+  --font-base: 15px;       /* default body / bubbles */
+  --font-lg: 16.5px;       /* message intro / welcome */
+  --font-xl: 20px;         /* welcome title */
+
+  /* Tight but comfy line-height */
+  --lh: 1.65;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #f1f3f4 0%, #e9ebee 100%);
+  color: var(--text);
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--font-base);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+/* App layout */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto; /* main (scroll) + sticky footer */
+  overflow: hidden;
+}
+
+/* Scrollable chat area (center rail) */
+.chat-shell {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--msg-gap) + 2px);
+  padding: 24px 18px 128px;
+  max-width: var(--chat-max-width);
+  margin: 0 auto;
+  overflow: visible;         /* let parent (.chat-shell) handle scrolling */
+  height: 100%;
+  min-height: 0;
+}
+
+.chat-shell::-webkit-scrollbar,
+.history-list::-webkit-scrollbar { width: 10px; }
+
+.chat-shell::-webkit-scrollbar-track,
+.history-list::-webkit-scrollbar-track { background: #f1f1f1; }
+
+.chat-shell::-webkit-scrollbar-thumb,
+.history-list::-webkit-scrollbar-thumb { background: #888; }
+
+.chat-shell::-webkit-scrollbar-thumb:hover,
+.history-list::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Firefox fallback */
+.chat-shell {
+  scrollbar-width: thin;
+  scrollbar-color: #888 #f1f1f1;
+}
+
+
+
+/* Message row (two-column grid with avatar + bubble) */
+.msg {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-size: var(--font-sm);
+  background: #eaeef3;      /* lighter avatar tile */
+  border: 1px solid var(--border);
+  user-select: none;
+  color: #5f6368;
+}
+.bubble {
+  border-radius: var(--msg-radius);
+  padding: 14px 16px;
+  background: var(--elev-bg);
+  border: 1px solid var(--border);
+  line-height: var(--lh);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  position: relative;
+  color: var(--text);
+  font-size: var(--font-base);
+}
+
+/* Typography rhythm inside messages */
+.bubble > * + * { margin-top: 8px; }
+.bubble p { margin: 0; }
+.bubble a { color: var(--accent); text-decoration: none; }
+.bubble a:hover { text-decoration: underline; }
+.bubble ul, .bubble ol { padding-left: 20px; }
+.bubble pre, .bubble code { font-size: var(--font-sm); }
+.bubble pre { background: #fafbfc; }
+/* User bubble tint like snippet */
+.msg.user .bubble {
+  background: var(--user);
+  border: 1px solid var(--user-border);
+}
+
+/* Hover tools (kept minimal / optional) */
+.msg-tools {
+  position: absolute; top: 8px; right: 8px;
+  display: flex; gap: 6px;
+  opacity: 0; transition: .2s ease;
+}
+.bubble:hover .msg-tools { opacity: 1; }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 4px 8px; cursor: pointer;
+}
+
+/* Typing dots */
+.typing { display: inline-flex; gap: 4px; }
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #7d8396;
+  animation: blink 1.2s infinite ease-in-out;
+}
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink {
+  0%, 80%, 100% { opacity: .2; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* Sticky composer */
+.footer {
+  border-top: 1px solid var(--border);
+  background: rgba(255,255,255,0.9); /* light, not dark */
+  backdrop-filter: blur(6px);
+}
+.composer-wrap {
+  position: sticky; bottom: 0; width: 100%;
+  border-top: 1px solid var(--border);
+  background: rgba(255,255,255,0.9); /* light, not dark */
+  backdrop-filter: blur(6px);
+  padding: 14px 16px;
+  display: flex; justify-content: center;
+}
+.composer {
+  width: 100%;
+  max-width: var(--chat-max-width);
+  display: flex;
+  align-items: center;   /* NEW: align input + button in one row */
+  gap: 12px;
+}
+
+/* Input container */
+.input-wrap {
+  flex: 1;
+  display: flex;         /* NEW: flex row */
+  align-items: center;
+  background: #ffffff;               /* light input field */
+  border: 1px solid var(--border);   /* visible border */
+  border-radius: 24px;               /* rounder, Google-y */
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03)
+}
+
+.input-wrap textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  height: 28px;
+  max-height: 180px;
+  line-height: 1.55;
+  font-size: var(--font-base);
+}
+
+/* Clear placeholder + focus ring like Google inputs */
+.input-wrap textarea::placeholder {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+}
+
+/* Send button inside flex, no longer absolute */
+.send-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: var(--font-sm);;
+  cursor: pointer;
+  margin-left: 8px;     /* spacing from text area */
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.send-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.send-btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+.send-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(26,115,232,0.25);
+}
+
+/* Welcome (kept from your version) */
+.welcome { text-align: center; color: var(--text); padding: 44px 20px; }
+.welcome-title {
+  font-size: var(--font-xl);
+  font-weight: 600;
+  letter-spacing: .1px;
+  margin-bottom: 10px;
+}
+.welcome-sub {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: var(--font-lg);
+}
+.welcome-prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.prompt-btn {
+  border: 1px solid var(--border); background: transparent; color: var(--muted);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: var(--font-sm);
+}
+.prompt-btn:hover { background: var(--hover); color: var(--text); }
+
+/* Code blocks inside messages (from your HTML snippet idea) */
+pre {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+  background: #fafbfc;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.chat-shell {
+  /* was: overflow: hidden; */
+  overflow-y: auto;          /* 🔑 scrollbar now lives at the screen edge */
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;             /* allow children to shrink so overflow works */
+}
+
+
+
+
+/* --- Static Chat History Sidebar --- */
+.history {
+  width: 280px;
+  flex: 0 0 280px;
+  background: var(--panel);   /* white card */
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+
+  position: sticky;
+  top: 0;
+  height: 100vh;         /* fill viewport height */
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;         /* prevent double scrollbars */
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+  min-width: 0; /* allow children to shrink */
+}
+.history-title {
+  font-weight: 600;
+  color: var(--text);
+  font-size: var(--font-sm);
+  letter-spacing: .04em;
+  text-transform: uppercase;      /* small, utility header like Google sidebars */
+  flex: 1 1 auto;                 /* take available space */
+  min-width: 0;                   /* required for ellipsis */
+  white-space: nowrap;            /* keep on one line */
+  overflow: hidden;               /* hide overflowed text */
+  text-overflow: ellipsis;
+}
+
+.history-head .ms-auto,
+.history-toggle-btn {
+  flex: 0 0 auto;   /* don’t shrink into new line */
+  display: flex;
+  gap: 6px;
+}
+
+.history-new {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: #1a73e8;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: var(--font-sm);
+}
+.history-new:disabled { opacity: .6; }
+
+
+.history-list {
+  flex: 1;                /* take remaining space under header */
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;       /* scrolls only if needed */
+  overflow-x: hidden;     /* never horizontal scroll */
+  max-height: 100%;       /* respect container height */
+  padding-right: 6px;     /* space so scrollbar doesn’t overlap */
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;         /* light, not dark */
+  color: var(--text);
+  cursor: not-allowed; /* static */
+  opacity: 0.9;
+  font-size: var(--font-base);
+  flex-wrap: nowrap; 
+}
+.history-item:hover {
+  background: var(--hover);
+}
+.history-sub {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-size: var(--font-xs);
+}
+
+/* --- AI Start Button with Star Logo --- */
+.ai-start-container {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.ai-start-btn {
+  background: #8b5cf6;
+  color: #fff;
+  font-weight: 600;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 30px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  text-shadow: 0 0 6px rgba(255,255,255,0.9),
+               0 0 12px rgba(139,92,246,0.9);
+  box-shadow: 0 0 12px rgba(139,92,246,0.8),
+              0 0 24px rgba(139,92,246,0.6),
+              0 0 48px rgba(139,92,246,0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-start-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 18px rgba(139,92,246,1),
+              0 0 36px rgba(139,92,246,0.9),
+              0 0 72px rgba(139,92,246,0.7);
+}
+
+/* Star group styling */
+.ai-stars {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255,255,255,0.9),
+               0 0 12px rgba(139,92,246,0.9);
+}
+
+.star.big {
+  font-size: 1.4rem;
+}
+
+.star.small {
+  font-size: 0.9rem;
+  position: absolute;
+  top: -8px;
+}
+
+.star.left {
+  left: -14px;
+}
+
+.star.right {
+  right: -14px;
+}
+
+.ai-text {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Show sidebar only on wider screens so mobile stays uncluttered */
+@media (min-width: 980px) {
+  .history { display: block; }
+  .chat { max-width: calc(var(--chat-max-width)); }
+}
+
+/* --- AI Blog page --- */
+.blog {
+  padding: 28px 18px 56px;
+  max-width: 1200px;              /* a bit wider for feed-style */
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.blog-header {
+  margin-bottom: 18px;
+}
+.blog-title {
+  margin: 0 0 4px 0;
+  font-size: var(--font-xl);
+  font-weight: 700;
+}
+.blog-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-lg);
+}
+
+/* 70% / 20% grid (centered; leftover space breathes on wide screens) */
+.blog-grid {
+  display: grid;
+  grid-template-columns: 70% 20%;
+  gap: 26px;
+  justify-content: center;     /* centers the two columns; leftover ~10% is space */
+  align-items: start; 
+}
+
+/* Left rail wrapper (stack hero + stream) */
+.left-rail {
+  display: grid;
+  gap: 16px;
+}
+
+/* Shared panel style */
+.panel {
+  background: var(--elev-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+/* Section header */
+.section-head { padding: 2px 2px 8px; border-bottom: 1px solid var(--border); }
+.section-head h2 { margin: 0; font-size: 18px; letter-spacing: .2px; }
+.section-sub { margin: 4px 0 0; color: var(--muted); font-size: var(--font-sm); }
+
+/* Hero summary */
+.hero {
+  display: grid;
+  padding: 16px 16px 14px;
+  background: #fff;
+}
+.hero-left { display: grid; gap: 8px; }
+.pill {
+  display: inline-block;
+  font-size: var(--font-xs);
+  color: var(--accent);
+  background: rgba(26,115,232,0.08);
+  border: 1px solid rgba(26,115,232,0.18);
+  padding: 4px 8px;
+  border-radius: 999px;
+  width: fit-content;
+}
+.hero-title { margin: 2px 0 0; font-size: 22px; }
+.hero-sub { margin: 0; color: var(--muted); }
+.hero-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.chip {
+  background: #f1f3f4;
+  color: #5f6368;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--font-sm);
+  padding: 6px 10px;
+}
+
+/* Stream of posts */
+.stream { padding: 12px; background: #fff; }
+
+/* Destination articles */
+.article-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fff;
+  margin-bottom: 12px;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.article-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.07);
+  border-color: #bfc5cc;
+}
+
+.thumb-wrap {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  aspect-ratio: 4/3;
+}
+.thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.article-content {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+.article-title {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text);
+  line-height: 1.35;
+}
+.article-title:hover { text-decoration: underline; }
+.article-meta {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  display: flex; align-items: center; gap: 6px;
+}
+.article-meta .dot { color: var(--border); }
+.snippet { margin: 4px 0 0; color: var(--text); }
+
+/* Weather panel */
+.weather-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.weather-title {
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.sticky { position: sticky; top: 16px; }
+.weather-panel {
+  align-self: start;           /* 🔑 keep height based on content */
+}
+.weather-list {
+  list-style: none;
+  padding: 0; margin: 0;
+  display: grid; gap: 8px;
+}
+.weather-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr auto;  /* icon • date • desc • temps */
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  align-items: center;
+}
+
+wx-icon {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  font-size: 18px;    /* emoji size */
+  line-height: 1;
+  border-radius: 6px;
+  background: #f7f7f8;
+  border: 1px solid var(--border);
+}
+
+.wx-date { color: var(--muted); font-size: var(--font-sm); }
+.wx-desc { font-weight: 500; }
+.wx-temps { font-variant-numeric: tabular-nums; }
+.wx-temps .tmax { font-weight: 600; }
+.wx-temps .tsep { padding: 0 4px; color: var(--muted); }
+.wx-temps .tmin { color: var(--muted); }
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 8px;
+}
+.empty.small { padding: 10px 8px; }
+
+@media (max-width: 980px) {
+  .blog-grid {
+    grid-template-columns: 1fr; /* stack on mobile */
+  }
+  .article-card {
+    grid-template-columns: 1fr; /* make image full-width on small screens */
+  }
+  .hero-meta { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* --- Facebook-like image gallery for blog cards --- */
+.gallery {
+  display: grid;
+  gap: 6px;
+}
+.gallery a.tile {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.gallery a.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 1 image: large 16:9 */
+.gallery-1 .tile.one {
+  aspect-ratio: 16/9;
+}
+
+/* 2 images: side-by-side */
+.gallery-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.gallery-2 .tile.two {
+  aspect-ratio: 1/1;
+}
+
+/* 3 images: one big on the left, two stacked on the right */
+.gallery-3 {
+  grid-template-columns: 2fr 1.2fr;
+  grid-template-rows: 1fr 1fr;
+}
+.gallery-3 .tile.three.big {
+  grid-row: 1 / span 2;
+  aspect-ratio: 4/5;      /* tall */
+}
+.gallery-3 .tile.three.c,
+.gallery-3 .tile.three.d {
+  aspect-ratio: 1/1;      /* squares stacked */
+}
+
+/* 4+ images: 2x2 grid. If more than 4, show overlay on the last tile. */
+.gallery-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.gallery-4 .tile.f1,
+.gallery-4 .tile.f2,
+.gallery-4 .tile.f3,
+.gallery-4 .tile.f4 {
+  aspect-ratio: 1/1;
+}
+.more-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.8rem;
+  letter-spacing: 0.5px;
+}
+
+/* Tighten article when gallery exists (the old image column is gone) */
+.article-card {
+  grid-template-columns: 1fr;       /* image gallery sits above content */
+}
+.article-content {
+  margin-top: 6px;
+}
+
+/* --- Kebab menu for ChatHistory --- */
+.history-item.row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;              /* override previous not-allowed */
+  height: 56px;                 /* 🔒 uniform row height */
+  min-height: 56px;
+}
+.history-item.row.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(26,115,232,0.12) inset;
+}
+.row-left {
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.row-title {
+  font-weight: 600;
+  overflow: hidden;             /* 🔑 truncate long titles */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0; 
+}
+.history-item .history-sub {
+  opacity: .9;
+  font-size: var(--font-xs);
+  white-space: nowrap;         /* date never wraps */
+}
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;                    /* space between date and kebab */
+  margin-left: 8px;
+  position: relative;
+  white-space: nowrap;         /* keep date + kebab on one line */
+  flex: 0 0 auto;              /* never shrink into a new line */
+}
+.kebab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.kebab-btn:hover { background: var(--hover); }
+.kebab-menu {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  z-index: 9999;             /* 🔼 sit above chat/content */
+  min-width: 140px;
+}
+.kebab-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+.kebab-item:hover { background: var(--hover); }
+.kebab-item.danger { color: #b00020; }
+.kebab-item.danger:hover { background: #ffe8ea; }
+
+/* === Resizable Chat History === */
+.history-wrap {
+  display: flex;
+  align-items: stretch;
+  /* width is controlled inline by the component */
+}
+
+.history {
+  /* remove hard-coded width: we'll respect inline width */
+  flex: 0 0 auto;
+  border-right: none; /* the resizer provides the edge */
+}
+
+.history-resizer {
+  width: 6px;
+  cursor: col-resize;
+  align-self: stretch;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-left: none;
+  border-right: none;
+  margin-left: -1px;  /* visually merge with sidebar border */
+}
+.history-resizer:hover,
+.history-resizer:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+/* prevent text selection & give clear cursor while dragging */
+body.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+/* Collapsed state: keep only the resizer visible so users can drag to re-open */
+.history-wrap {
+  transition: width 0.18s ease;
+  position: relative; /* anchor for floating expand button */
+ }
+.history-wrap.is-collapsed { width: 12px !important; }
+.history-wrap.is-collapsed .history {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+}
+.history-wrap.is-collapsed .history-resizer {
+  /* Make the handle a bit easier to grab when collapsed */
+  width: 12px;
+  border-left: none;
+  border-right: 1px solid var(--border);
+}
+
+/* Tiny chevron button in the history header */
+.history-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0; /* allow children to shrink */
+}
+.history-toggle-btn {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 2px 6px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* Floating expand button shown only when collapsed */
+.history-fab {
+  position: absolute;
+  top: 10px;
+  left: 2px;              /* sits inside the 12px gutter */
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-weight: 600;
+  padding: 0;
+}
+.history-fab:hover { background: var(--hover); }
+.history-wrap:not(.is-collapsed) .history-fab { display: none; }
+
+/* On small screens we still hide the sidebar via your media rules.
+   The resizer will vanish with it. */
+@media (max-width: 980px) {
+  .history-wrap { display: none; overflow: visible; }
+}
+
+
+/* Ensure the resizer is always a slim grab zone at the very left */
+.history-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+}
+
+.history {
+  overflow: visible;
+  transition: width 120ms ease;
+}
+
+.history-resizer {
+  position: relative;
+  width: 8px;                 /* slim drag rail */
+  cursor: col-resize;
+  flex: 0 0 8px;
+  background: transparent;    /* keep transparent; highlight on hover */
+}
+.history-resizer:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+/* collapsed: keep the resizer visible so users can drag open */
+.history-wrap.is-collapsed .history {
+  width: 0 !important;
+}
+.history-wrap.is-collapsed {
+  width: 0 !important;
+}
+.history-wrap.is-collapsed .history-resizer {
+  width: 8px;
+  flex-basis: 8px;
+  background: transparent;
+}
+
+/* Optional: body cursor while resizing */
+body.is-resizing, body.is-resizing * {
+  cursor: col-resize !important;
+}
+
+/* Floating expand button position (unchanged; tweak if needed) */
+.history-fab {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+}
+
+/* Floating kebab menu rendered in a portal */
+.kebab-portal-menu {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  min-width: 160px; /* a touch wider for longer labels */
+}
+
+.kebab-portal-menu .kebab-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.kebab-portal-menu .kebab-item:hover { background: var(--hover); }
+.kebab-portal-menu .kebab-item.danger { color: #b00020; }
+.kebab-portal-menu .kebab-item.danger:hover { background: #ffe8ea; }
+

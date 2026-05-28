@@ -1,0 +1,52 @@
+┌─────────────────┐    1. Route Input     ┌─────────────────────────────┐
+│                 │ ────────────────────> │                             │
+│   SUPERVISOR    │                       │   TRIP_EXTRACTION_AGENT     │
+│                 │ <──────────────────── │                             │
+└─────────────────┘    2. Return Results  └─────────────────────────────┘
+         │
+         │ 3. Route Based on Extracted Trip Data
+         │
+         ▼
+┌───────────────────────────────────────────────────┐
+│               CONDITIONAL ROUTING                 │
+│  (Based on trip_extraction_agent's output)        │
+└───────────────────────────────────────────────────┘
+         │
+         ├───────────────────────┼───────────────────────┐
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│                 │    │                 │    │                 │
+│   WEATHER_AGENT │    │  HOTEL_AGENT    │    │  FLIGHT_AGENT   │
+│                 │    │                 │    │                 │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         └───────────────────────┼───────────────────────┘
+                                 ▼
+                         ┌─────────────────┐
+                         │                 │
+                         │   SUPERVISOR    │  (Return to supervisor for final response)
+                         │                 │
+                         └─────────────────┘
+
+
+
+
+Planning a quick city break in Paris from 12 Oct 2025 to 16 Oct 2025. 
+Two adults, love museums and coffee. 
+We'll take the train from London. 
+Keep it slow.
+
+
+{
+  "origin": "London",
+  "destination": "Paris",
+  "dates": "12 Oct 2025 to 16 Oct 2025",
+  "duration": null,
+  "travelers": "2 travelers",
+  "budget": null,
+  "accommodation": null,
+  "transport": "train",
+  "pace": "slow",
+  "interests": "culture, food",
+  "constraints": null
+}
